@@ -5,11 +5,16 @@ import {
   useSearch,
 } from "@tanstack/react-router";
 import NoteSearch from "../features/notes/components/NoteSearch";
+import { useThemeStore } from "../features/notes/store/useThemeStore";
 
 export default function Navbar() {
   const pathname = useLocation({ select: (loc) => loc.pathname });
   const isHomePage = pathname === "/";
   const isTrashPage = pathname === "/trash";
+
+  const theme = useThemeStore((state) => state.theme);
+  const toggleTheme = useThemeStore((state) => state.toggleTheme);
+  const isDark = theme === "dark";
 
   const search = useSearch({ strict: false }) as { q?: string };
   const q = search.q ?? "";
@@ -41,12 +46,12 @@ export default function Navbar() {
       </div>
 
       {isHomePage && (
-        <div className="order-3 w-full min-w-0 sm:order-2 sm:max-w-md sm:flex-1 [&_input]:min-h-11 [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-[10px] [&_input]:border [&_input]:border-line [&_input]:bg-bg [&_input]:px-3.5 [&_input]:py-2 [&_input]:text-sm [&_input]:text-ink [&_input]:placeholder:text-ink-muted [&_input]:transition-colors [&_input]:duration-140 [&_input]:ease-[cubic-bezier(0.2,0,0,1)] [&_input]:hover:border-line-strong [&_input]:focus-visible:border-accent [&_input]:focus-visible:outline-none [&_input]:focus-visible:ring-2 [&_input]:focus-visible:ring-accent/25 motion-reduce:[&_input]:transition-none dark:[&_input]:border-line-dark dark:[&_input]:bg-surface-subtle-dark dark:[&_input]:text-ink-dark dark:[&_input]:placeholder:text-ink-muted-dark dark:[&_input]:hover:border-line-strong-dark dark:[&_input]:focus-visible:border-accent-dark dark:[&_input]:focus-visible:ring-accent-dark/30">
+        <div className="order-3 w-full min-w-0 sm:order-2 sm:max-w-md sm:flex-1">
           <NoteSearch value={q} onChange={handleSearchChange} />
         </div>
       )}
 
-      <div className="order-2 flex shrink-0 items-center sm:order-3">
+      <div className="order-2 flex shrink-0 items-center gap-2 sm:order-3">
         <Link
           to="/trash"
           aria-current={isTrashPage ? "page" : undefined}
@@ -58,6 +63,54 @@ export default function Navbar() {
         >
           Sampah
         </Link>
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
+          aria-pressed={isDark}
+          className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[10px] border border-transparent text-ink-secondary transition-colors duration-140 ease-[cubic-bezier(0.2,0,0,1)] hover:border-line hover:bg-surface-subtle hover:text-ink active:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none dark:text-ink-secondary-dark dark:hover:border-line-dark dark:hover:bg-surface-subtle-dark dark:hover:text-ink-dark dark:active:bg-surface-subtle-dark dark:focus-visible:ring-accent-dark dark:focus-visible:ring-offset-surface-dark"
+        >
+          {isDark ? (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          )}
+        </button>
       </div>
     </nav>
   );
